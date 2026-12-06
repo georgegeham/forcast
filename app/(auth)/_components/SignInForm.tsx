@@ -1,5 +1,6 @@
 "use client";
 import z from "zod";
+import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -78,6 +79,12 @@ const SignInForm = () => {
                 placeholder="Enter your pasword"
               />
               {fieldState.error && <FieldError errors={[fieldState.error]} />}
+              <Link
+                href="/forgot-password"
+                className="self-end text-sm text-muted-foreground underline"
+              >
+                Forgot password?
+              </Link>
             </Field>
           )}
         />

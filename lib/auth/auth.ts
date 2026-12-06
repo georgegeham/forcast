@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import db from "@/drizzle/db";
+import { sendBulkEmail } from "@/lib/email";
 
 export const auth = betterAuth({
   // user model
@@ -30,6 +31,17 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     autoSignIn: true,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, token }) => {
+      await sendBulkEmail({
+        to: [user.email],
+        type: "password_reset",
+        subject: "Reset your password",
+        message:
+          "Someone asked to reset your Cast Handasa password. The link works for 1 hour. If it wasn't you, ignore this email.",
+        link: `/reset-password?token=${token}`,
+      });
+    },
   },
 
   // DataBase Config

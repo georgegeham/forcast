@@ -4,13 +4,19 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-type EmailType = "new_actor" | "new_play" | "admin_push" | "event_invite";
+type EmailType =
+  | "new_actor"
+  | "new_play"
+  | "admin_push"
+  | "event_invite"
+  | "password_reset";
 
 const LABELS: Record<EmailType, { tag: string; cta: string }> = {
   new_actor: { tag: "New Cast Member", cta: "View Profile" },
   new_play: { tag: "New Play", cta: "View Play" },
   admin_push: { tag: "Announcement", cta: "Open Cast Handasa" },
   event_invite: { tag: "You're Invited", cta: "Open Event" },
+  password_reset: { tag: "Password Reset", cta: "Reset Password" },
 };
 
 import { esc, FONT } from "./invite-email";
