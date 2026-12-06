@@ -6,6 +6,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import z from "zod";
 
 import { updatePlayAction } from "@/drizzle/actions/Plays";
+import ImageCropDialog from "@/components/ImageCropDialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,14 @@ const EditPlayPage = ({ play }: { play: PlayDetails }) => {
   const [thumbnailPreview, setThumbnailPreview] = useState(
     play?.thumbnail ?? "",
   );
+
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+
+  const closeCrop = () => {
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+  };
 
   const [galleryPreview, setGalleryPreview] = useState<string[]>([]);
 
@@ -135,11 +144,8 @@ const EditPlayPage = ({ play }: { play: PlayDetails }) => {
       formData.append("trophies", JSON.stringify(data.trophies));
       formData.append("festivals", JSON.stringify(data.festivals));
 
-      const thumbnailInput = document.querySelector<HTMLInputElement>(
-        'input[name="thumbnail"]',
-      );
-      if (thumbnailInput?.files?.[0]) {
-        formData.append("thumbnail", thumbnailInput.files[0]);
+      if (thumbnailFile) {
+        formData.append("thumbnail", thumbnailFile);
       }
 
       const imagesInput = document.querySelector<HTMLInputElement>(
@@ -356,10 +362,22 @@ const EditPlayPage = ({ play }: { play: PlayDetails }) => {
                 name="thumbnail"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-
+                  e.target.value = "";
                   if (!file) return;
+                  setCropSrc(URL.createObjectURL(file));
+                }}
+              />
 
+              <ImageCropDialog
+                src={cropSrc}
+                aspect={16 / 9}
+                title="Crop thumbnail"
+                fileName="thumbnail.jpg"
+                onCancel={closeCrop}
+                onDone={(file) => {
+                  setThumbnailFile(file);
                   setThumbnailPreview(URL.createObjectURL(file));
+                  closeCrop();
                 }}
               />
 
@@ -379,11 +397,7 @@ const EditPlayPage = ({ play }: { play: PlayDetails }) => {
                     className="absolute z-10 transition-opacity opacity-0 top-3 right-3 group-hover:opacity-100"
                     onClick={() => {
                       setThumbnailPreview("");
-
-                      const input = document.querySelector<HTMLInputElement>(
-                        'input[name="thumbnail"]',
-                      );
-                      if (input) input.value = "";
+                      setThumbnailFile(null);
                     }}
                   >
                     <Trash2 className="w-4 h-4" />

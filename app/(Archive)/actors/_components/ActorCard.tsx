@@ -44,26 +44,16 @@ const ActorCard = ({ user }: { user: UserWithProfile }) => {
   return (
     <Card className="h-full hover:shadow-md transition-shadow cursor-pointer group overflow-hidden pt-0 relative">
       <Link href={`/actors/${user.id}`} className="block">
-        <div className="relative w-full h-44 bg-muted overflow-hidden flex items-center justify-center">
+        <div className="relative w-full aspect-[4/5] bg-muted overflow-hidden flex items-center justify-center">
           {user.image ? (
-            <div className="relative w-full h-44 bg-muted overflow-hidden">
-              {user.image ? (
-                <Image
-                  src={avatarSrc ?? user.image}
-                  alt={user.name}
-                  fill
-                  className="object-cover object-start group-hover:scale-105 transition-transform duration-300"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <User className="w-10 h-10 text-muted-foreground" />
-                </div>
-              )}
-            </div>
+            <Image
+              src={avatarSrc ?? user.image}
+              alt={user.name}
+              fill
+              className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+            />
           ) : (
-            <div className="flex items-center justify-center">
-              <User className="w-10 h-10 text-muted-foreground" />
-            </div>
+            <User className="w-10 h-10 text-muted-foreground" />
           )}
         </div>
 

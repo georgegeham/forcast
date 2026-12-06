@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { ProfileSchema } from "@/lib/schemas/Schemas";
 import { createUserProfile, updateUserProfile } from "@/drizzle/actions/Users";
 import { useRouter } from "next/navigation";
+import ImageCropDialog from "@/components/ImageCropDialog";
 
 type ProfileSchema = z.infer<typeof ProfileSchema>;
 
@@ -67,10 +68,22 @@ const ProfileForm = ({ user }: { user: CurrentUser }) => {
     },
   });
 
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
 
+  const closeCrop = () => {
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setCropSrc(URL.createObjectURL(file));
+  };
+
+  const uploadFile = (file: File) => {
+    closeCrop();
     const previewUrl = URL.createObjectURL(file);
     setAvatarUrl(previewUrl);
 
@@ -101,10 +114,6 @@ const ProfileForm = ({ user }: { user: CurrentUser }) => {
             : "An error occurred while uploading the avatar",
         );
         setAvatarUrl(user?.image ? `${user.image}?v=${Date.now()}` : "");
-      } finally {
-        if (fileInputRef.current) {
-          fileInputRef.current.value = "";
-        }
       }
     });
   };
@@ -173,6 +182,14 @@ const ProfileForm = ({ user }: { user: CurrentUser }) => {
                 accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={handleImageChange}
+              />
+              <ImageCropDialog
+                src={cropSrc}
+                aspect={4 / 5}
+                title="Crop your photo"
+                fileName="avatar.jpg"
+                onCancel={closeCrop}
+                onDone={uploadFile}
               />
             </div>
           </div>

@@ -6,6 +6,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import z from "zod";
 
 import { createPlayAction } from "@/drizzle/actions/Plays";
+import ImageCropDialog from "@/components/ImageCropDialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,12 @@ const AddPlayPage = () => {
   const router = useRouter();
 
   const [thumbnailPreview, setThumbnailPreview] = useState("");
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+
+  const closeCrop = () => {
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(null);
+  };
 
   const [galleryPreview, setGalleryPreview] = useState<string[]>([]);
 
@@ -335,14 +342,22 @@ const AddPlayPage = () => {
                 accept="image/*"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-
+                  e.target.value = "";
                   if (!file) return;
+                  setCropSrc(URL.createObjectURL(file));
+                }}
+              />
 
-                  form.setValue("thumbnail", file, {
-                    shouldValidate: true,
-                  });
-
+              <ImageCropDialog
+                src={cropSrc}
+                aspect={16 / 9}
+                title="Crop thumbnail"
+                fileName="thumbnail.jpg"
+                onCancel={closeCrop}
+                onDone={(file) => {
+                  form.setValue("thumbnail", file, { shouldValidate: true });
                   setThumbnailPreview(URL.createObjectURL(file));
+                  closeCrop();
                 }}
               />
 
