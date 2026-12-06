@@ -1,0 +1,1 @@
+ALTER TABLE "user_profile" ADD COLUMN "email_notifications" boolean DEFAULT true NOT NULL;

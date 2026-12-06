@@ -57,7 +57,7 @@ export const updateUserProfile = async (
   data: Omit<z.infer<typeof ProfileSchema>, "profileImage">,
 ) => {
   try {
-    const { bio, gender, birthday, phone, joinedSince, interviewer, name, email } = data;
+    const { bio, gender, birthday, phone, joinedSince, interviewer, name, email, emailNotifications } = data;
 
     const currentUser = await db.query.user.findFirst({
       where: eq(user.id, userId),
@@ -77,7 +77,7 @@ export const updateUserProfile = async (
 
     await db
       .update(userProfile)
-      .set({ bio, gender, birthday, phone, joinedSince, interviewer })
+      .set({ bio, gender, birthday, phone, joinedSince, interviewer, emailNotifications })
       .where(eq(userProfile.userId, userId));
   } catch (e) {
     console.log(e);

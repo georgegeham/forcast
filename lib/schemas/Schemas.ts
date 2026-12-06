@@ -17,6 +17,7 @@ export const ProfileSchema = z.object({
   joinedSince: z.string().optional(),
   email: z.email().min(1, "Email is required"),
   interviewer: z.string().optional(),
+  emailNotifications: z.boolean(),
 });
 
 export const createPlaySchema = z.object({

@@ -64,6 +64,7 @@ const ProfileForm = ({ user }: { user: CurrentUser }) => {
       email: user?.email || "",
       joinedSince: user?.profile?.joinedSince || "",
       interviewer: user?.profile?.interviewer || "",
+      emailNotifications: user?.profile?.emailNotifications ?? true,
     },
   });
 
@@ -427,6 +428,25 @@ const ProfileForm = ({ user }: { user: CurrentUser }) => {
                   </>
                 )}
               />
+            </Field>
+
+            <Field orientation="horizontal" className="md:col-span-6">
+              <Controller
+                control={form.control}
+                name="emailNotifications"
+                render={({ field }) => (
+                  <input
+                    type="checkbox"
+                    id="emailNotifications"
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                    className="size-4 accent-primary"
+                  />
+                )}
+              />
+              <FieldLabel htmlFor="emailNotifications">
+                Email me about new actors, new plays and announcements
+              </FieldLabel>
             </Field>
           </FieldGroup>
         </CardContent>

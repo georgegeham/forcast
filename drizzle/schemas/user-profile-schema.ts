@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, date } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, boolean } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 import { relations } from "drizzle-orm";
 import { userProfilePlay } from "./play-schema";
@@ -22,6 +22,8 @@ export const userProfile = pgTable("user_profile", {
   phone: text("phone"),
 
   joinedSince: date("joined_since"),
+
+  emailNotifications: boolean("email_notifications").default(true).notNull(),
 
   interviewer: text("interviewer_id").references(() => user.id, {
     onDelete: "set null",

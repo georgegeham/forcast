@@ -1,7 +1,9 @@
 import db from "../db";
-import { notification, user } from "../schema";
+import { notification, user, userProfile } from "../schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
+import { after } from "next/server";
+import { sendBulkEmail } from "@/lib/email";
 
 export async function createNotification({
   userId,
@@ -35,8 +37,13 @@ export async function notifyAllActors({
   link?: string;
 }) {
   const actors = await db
-    .select({ id: user.id })
+    .select({
+      id: user.id,
+      email: user.email,
+      emailOn: userProfile.emailNotifications,
+    })
     .from(user)
+    .leftJoin(userProfile, eq(userProfile.userId, user.id))
     .where(eq(user.completedProfile, true));
 
   if (actors.length === 0) return;
@@ -53,6 +60,16 @@ export async function notifyAllActors({
   }));
 
   await db.insert(notification).values(values);
+
+  // runs after the response so email never slows down or fails the action
+  after(() =>
+    sendBulkEmail({
+      to: actors.filter((a) => a.emailOn !== false).map((a) => a.email),
+      subject: title,
+      message,
+      link,
+    }).catch(console.error),
+  );
 }
 
 export async function getNotifications(userId: string, limit = 20, offset = 0) {
