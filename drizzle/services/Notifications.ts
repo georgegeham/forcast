@@ -65,6 +65,7 @@ export async function notifyAllActors({
   after(() =>
     sendBulkEmail({
       to: actors.filter((a) => a.emailOn !== false).map((a) => a.email),
+      type,
       subject: title,
       message,
       link,
