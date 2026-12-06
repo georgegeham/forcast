@@ -4,18 +4,16 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-type EmailType = "new_actor" | "new_play" | "admin_push";
+type EmailType = "new_actor" | "new_play" | "admin_push" | "event_invite";
 
 const LABELS: Record<EmailType, { tag: string; cta: string }> = {
   new_actor: { tag: "New Cast Member", cta: "View Profile" },
   new_play: { tag: "New Play", cta: "View Play" },
   admin_push: { tag: "Announcement", cta: "Open Cast Handasa" },
+  event_invite: { tag: "You're Invited", cta: "Open Event" },
 };
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-const FONT = "'Oswald','Arial Narrow',Helvetica,Arial,sans-serif";
+import { esc, FONT } from "./invite-email";
 
 export function renderEmail({
   type,
@@ -75,19 +73,25 @@ export async function sendBulkEmail({
   subject,
   message,
   link,
+  html: customHtml,
 }: {
   to: string[];
   type: EmailType;
   subject: string;
   message?: string;
   link?: string;
+  /** prebuilt body (e.g. renderInvite); replaces the default template */
+  html?: string;
 }) {
   if (!resend) return console.warn("RESEND_API_KEY missing, skipping email");
+  // Resend rejects the whole batch if any address uses a reserved test domain (seed users)
+  to = to.filter((e) => !/@(.+\.)?(example\.(com|org|net)|[^@]+\.(test|invalid|localhost))$/i.test(e));
   if (to.length === 0) return;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
   const url = `${appUrl}${link ?? "/"}`;
-  const html = renderEmail({ type, title: subject, message, url, appUrl });
+  const html =
+    customHtml ?? renderEmail({ type, title: subject, message, url, appUrl });
   const text = `${subject}\n\n${message ? message + "\n\n" : ""}${url}\n\nTurn off emails: ${appUrl}/profile`;
 
   // Resend batch limit is 100 emails per call; one email per recipient keeps addresses private

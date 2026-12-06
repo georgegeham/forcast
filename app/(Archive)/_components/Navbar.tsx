@@ -19,6 +19,7 @@ const Navbar = async () => {
         <div className="flex items-center gap-4">
           <NavLink href="/plays">Plays</NavLink>
           <NavLink href="/actors">Actors</NavLink>
+          <NavLink href="/events">Events</NavLink>
         </div>
         <div className="flex items-center gap-2">
           <NotificationBell />

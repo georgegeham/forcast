@@ -7,7 +7,12 @@ export const auth = betterAuth({
   baseURL:
     process.env.NODE_ENV === "development"
       ? "http://localhost:3000"
-      : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+      : process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL,
+  trustedOrigins: [
+    "https://casthandasa.space",
+    "https://forcast-olive.vercel.app",
+    "http://localhost:3000",
+  ],
   user: {
     additionalFields: {
       completedProfile: {

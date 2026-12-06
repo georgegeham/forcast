@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 type Notification = {
   id: string;
-  type: "new_actor" | "new_play" | "admin_push";
+  type: "new_actor" | "new_play" | "admin_push" | "event_invite";
   title: string;
   message: string | null;
   link: string | null;
@@ -52,10 +52,14 @@ const NotificationBell = () => {
     return () => { ignore = true; };
   }, [userId, pathname]);
 
-  const handleMarkAllRead = async () => {
-    await markAllAsReadAction();
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    setUnreadCount(0);
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next && unreadCount > 0) {
+      markAllAsReadAction();
+      setUnreadCount(0);
+    }
+    // keep unread highlight while open so user sees what's new; drop it on close
+    if (!next) setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const handleClick = async (n: Notification) => {
@@ -73,7 +77,7 @@ const NotificationBell = () => {
   if (!userId) return null;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -95,14 +99,6 @@ const NotificationBell = () => {
       <PopoverContent className="w-80 mt-1 p-0" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-800">
           <span className="text-sm font-medium">Notifications</span>
-          {unreadCount > 0 && (
-            <button
-              onClick={handleMarkAllRead}
-              className="text-xs text-amber-400 hover:text-amber-300"
-            >
-              Mark all read
-            </button>
-          )}
         </div>
 
         <div className="max-h-80 overflow-y-auto">

@@ -9,7 +9,7 @@ export const notification = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     type: text("type", {
-      enum: ["new_actor", "new_play", "admin_push"],
+      enum: ["new_actor", "new_play", "admin_push", "event_invite"],
     }).notNull(),
     title: text("title").notNull(),
     message: text("message"),

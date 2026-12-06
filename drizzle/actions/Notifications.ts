@@ -50,13 +50,17 @@ export async function pushNotificationAction(formData: FormData) {
       return { error: true, message: "Title is required" };
     }
 
-    await notifyAllActors({
+    const userIds = formData.getAll("userIds") as string[];
+
+    const sent = await notifyAllActors({
       type: "admin_push",
       title,
       message: message || undefined,
+      userIds,
     });
 
-    return { error: false, message: "Notification sent" };
+    if (!sent) return { error: true, message: "No matching actors found" };
+    return { error: false, message: `Notification sent to ${sent} actor${sent === 1 ? "" : "s"}` };
   } catch (e) {
     return {
       error: true,

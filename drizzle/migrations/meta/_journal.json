@@ -29,6 +29,13 @@
       "when": 1796565618926,
       "tag": "0003_breezy_giant_girl",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796592414000,
+      "tag": "0004_brave_azazel",
+      "breakpoints": true
     }
   ]
 }

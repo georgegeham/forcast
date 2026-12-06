@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCheck, UserPlus, Theater, Megaphone, BellRing } from "lucide-react";
+import { CheckCheck, UserPlus, Theater, Megaphone, BellRing, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { markAsReadAction, markAllAsReadAction } from "@/drizzle/actions/Notifications";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ const typeIcon = {
   new_actor: UserPlus,
   new_play: Theater,
   admin_push: Megaphone,
+  event_invite: PartyPopper,
 };
 
 const NotificationsList = ({

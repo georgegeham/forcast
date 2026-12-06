@@ -1,6 +1,6 @@
 import db from "../db";
 import { notification, user, userProfile } from "../schema";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { after } from "next/server";
 import { sendBulkEmail } from "@/lib/email";
@@ -13,7 +13,7 @@ export async function createNotification({
   link,
 }: {
   userId: string;
-  type: "new_actor" | "new_play" | "admin_push";
+  type: "new_actor" | "new_play" | "admin_push" | "event_invite";
   title: string;
   message?: string;
   link?: string;
@@ -30,12 +30,19 @@ export async function notifyAllActors({
   title,
   message,
   link,
+  userIds,
+  html,
 }: {
-  type: "new_actor" | "new_play" | "admin_push";
+  type: "new_actor" | "new_play" | "admin_push" | "event_invite";
   title: string;
   message?: string;
   link?: string;
+  /** limit to these users; omitted/empty = all actors */
+  userIds?: string[];
+  /** custom email body; default template when omitted */
+  html?: string;
 }) {
+  const isActor = eq(user.completedProfile, true);
   const actors = await db
     .select({
       id: user.id,
@@ -44,9 +51,9 @@ export async function notifyAllActors({
     })
     .from(user)
     .leftJoin(userProfile, eq(userProfile.userId, user.id))
-    .where(eq(user.completedProfile, true));
+    .where(userIds?.length ? and(isActor, inArray(user.id, userIds)) : isActor);
 
-  if (actors.length === 0) return;
+  if (actors.length === 0) return 0;
 
   const values = actors.map((a) => ({
     id: nanoid(),
@@ -69,8 +76,10 @@ export async function notifyAllActors({
       subject: title,
       message,
       link,
+      html,
     }).catch(console.error),
   );
+  return actors.length;
 }
 
 export async function getNotifications(userId: string, limit = 20, offset = 0) {
